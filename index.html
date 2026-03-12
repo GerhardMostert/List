@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Account Database</title>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+padding:40px;
+background:#f4f6f8;
+}
+
+h1{
+text-align:center;
+}
+
+input{
+width:100%;
+padding:12px;
+margin-bottom:20px;
+font-size:16px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+background:white;
+}
+
+th,td{
+border:1px solid #ddd;
+padding:10px;
+}
+
+th{
+background:#2f7d32;
+color:white;
+}
+
+tr:hover{
+background:#f1f1f1;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Crop Spray Account Database</h1>
+
+<input type="file" id="fileInput">
+
+<input type="text" id="search" placeholder="Search name, ACC, phone, farm, town...">
+
+<table>
+
+<thead>
+
+<tr>
+<th>ACC</th>
+<th>Name</th>
+<th>Contact</th>
+<th>Phone</th>
+<th>Farm</th>
+<th>Email</th>
+<th>Town</th>
+</tr>
+
+</thead>
+
+<tbody id="table"></tbody>
+
+</table>
+
+<script>
+
+let data = [];
+
+document.getElementById("fileInput").addEventListener("change", function(e){
+
+const file = e.target.files[0];
+
+const reader = new FileReader();
+
+reader.onload = function(evt){
+
+const workbook = XLSX.read(evt.target.result,{type:'binary'});
+
+const sheet = workbook.Sheets[workbook.SheetNames[0]];
+
+data = XLSX.utils.sheet_to_json(sheet);
+
+render(data);
+
+};
+
+reader.readAsBinaryString(file);
+
+});
+
+function render(list){
+
+const table = document.getElementById("table");
+
+table.innerHTML="";
+
+list.forEach(r=>{
+
+table.innerHTML += `
+
+<tr>
+<td>${r["ACC"] || ""}</td>
+<td>${r["NAME"] || ""}</td>
+<td>${r["CONTACT"] || ""}</td>
+<td>${r["PHONE 1"] || ""}</td>
+<td>${r["FARM (ADD1)"] || ""}</td>
+<td>${r["EML"] || ""}</td>
+<td>${r["ADD2"] || ""}</td>
+</tr>
+
+`;
+
+});
+
+}
+
+document.getElementById("search").addEventListener("keyup",function(){
+
+const v = this.value.toLowerCase();
+
+const filtered = data.filter(r =>
+Object.values(r).join(" ").toLowerCase().includes(v)
+);
+
+render(filtered);
+
+});
+
+</script>
+
+</body>
+</html>
